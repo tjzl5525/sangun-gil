@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfileCreate(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'nickname', 'tier', 'totalExp', 'certCount', 'certifiedMountainIds', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'nickname', 'tier', 'totalExp', 'certCount', 'certifiedMountainIds', 'createdAt', 'updatedAt'
+      ])
+      && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId
+      && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 30
+      && data.tier is string && data.tier == '초보자'
+      && data.totalExp is int && data.totalExp == 0
+      && data.certCount is int && data.certCount == 0
+      && data.certifiedMountainIds is list && data.certifiedMountainIds.size() == 0
+      && data.createdAt == request.time
+      && data.updatedAt == request.time;
+    }
+
+    function isValidUserProfileUpdate(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'nickname', 'tier', 'totalExp', 'certCount', 'certifiedMountainIds', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'nickname', 'tier', 'totalExp', 'certCount', 'certifiedMountainIds', 'createdAt', 'updatedAt'
+      ])
+      && data.uid == existing().uid && data.uid == userId
+      && data.createdAt == existing().createdAt
+      && data.updatedAt == request.time
+      && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 30
+      && data.tier in ['초보자', '중급자', '상급자', '산군']
+      && data.totalExp is int && data.totalExp >= existing().totalExp && data.totalExp <= existing().totalExp + 500
+      && data.certCount is int && data.certCount >= existing().certCount && data.certCount <= existing().certCount + 1
+      && data.certifiedMountainIds is list
+      && data.certifiedMountainIds.size() <= 20
+      && (data.certifiedMountainIds.size() == 0 || (
+        data.certifiedMountainIds[0] is string
+        && data.certifiedMountainIds[0].size() >= 1
+        && data.certifiedMountainIds[0].size() <= 64
+      ));
+    }
+
+    function isValidCertificationCreate(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'mountainId', 'mountainName', 'courseName', 'difficulty', 'earnedExp', 'stampedDate', 'photoSource', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'mountainId', 'mountainName', 'courseName', 'difficulty', 'earnedExp', 'stampedDate', 'photoSource', 'createdAt'
+      ])
+      && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+      && data.mountainId is string && data.mountainId.size() >= 1 && data.mountainId.size() <= 64 && data.mountainId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.mountainName is string && data.mountainName.size() >= 1 && data.mountainName.size() <= 60
+      && data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 80
+      && data.difficulty is int && data.difficulty >= 1 && data.difficulty <= 4
+      && data.earnedExp is int && data.earnedExp >= 1 && data.earnedExp <= 1000
+      && data.stampedDate is string && data.stampedDate.size() >= 1 && data.stampedDate.size() <= 32
+      && data.photoSource in ['upload', 'sample']
+      && data.createdAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfileCreate(incoming(), userId);
+      allow update: if isValidId(userId) && isOwner(userId) && isValidUserProfileUpdate(incoming(), userId) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'updatedAt']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['tier', 'totalExp', 'certCount', 'certifiedMountainIds', 'updatedAt'])
+      );
+      allow delete: if false;
+
+      match /certifications/{certId} {
+        allow get: if isValidId(userId) && isValidId(certId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(certId) && isOwner(userId)
+          && isValidCertificationCreate(incoming(), userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/users/$(userId)).data.certCount == get(/databases/$(database)/documents/users/$(userId)).data.certCount + 1;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Mountain climber profile storing hiking tier, accumulated experience, certification count, and certified mountain IDs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the climber.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Display nickname of the climber.",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "tier": {
+          "type": "string",
+          "description": "Current climbing rank tier.",
+          "enum": ["초보자", "중급자", "상급자", "산군"]
+        },
+        "totalExp": {
+          "type": "integer",
+          "description": "Accumulated hiking experience points."
+        },
+        "certCount": {
+          "type": "integer",
+          "description": "Total completed tiger-claw certifications."
+        },
+        "certifiedMountainIds": {
+          "type": "array",
+          "description": "Bounded list of unique certified mountain IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "nickname",
+        "tier",
+        "totalExp",
+        "certCount",
+        "certifiedMountainIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HikeCertification": {
+      "title": "HikeCertification",
+      "description": "Immutable tiger-claw summit stamp record for a completed mountain hike.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mountainId": {
+          "type": "string",
+          "description": "Identifier of the completed mountain course.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mountainName": {
+          "type": "string",
+          "description": "Korean name of the mountain.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "courseName": {
+          "type": "string",
+          "description": "Hiking course name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "difficulty": {
+          "type": "integer",
+          "description": "Mountain difficulty rating from 1 to 4."
+        },
+        "earnedExp": {
+          "type": "integer",
+          "description": "Experience points awarded for this summit."
+        },
+        "stampedDate": {
+          "type": "string",
+          "description": "Formatted local date string when the tiger-claw stamp was applied.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "photoSource": {
+          "type": "string",
+          "description": "Whether the summit photo was uploaded by user or selected from sample.",
+          "enum": ["upload", "sample"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when certification was recorded."
+        }
+      },
+      "required": [
+        "userId",
+        "mountainId",
+        "mountainName",
+        "courseName",
+        "difficulty",
+        "earnedExp",
+        "stampedDate",
+        "photoSource",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Climber profile and rank progression document, strictly readable and writable only by the owning user."
+    },
+    "/users/{userId}/certifications/{certId}": {
+      "schema": {
+        "$ref": "#/entities/HikeCertification"
+      },
+      "description": "Subcollection of immutable tiger-claw summit certifications owned by the climber."
+    }
+  }
+}
