@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: '/sangun-gil/',
     envPrefix: ['VITE_', 'GOOGLE_MAPS_'],
     plugins: [
       react(),
