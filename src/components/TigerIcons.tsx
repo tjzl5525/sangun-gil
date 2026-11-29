@@ -6,25 +6,25 @@ const TIGER_IMAGES: Record<
   { src: string; alt: string; emoji: string; border: string }
 > = {
   초보자: {
-    src: '/src/assets/images/anime_tiger_baby_1795934870191.jpg',
+    src: '/sangun-gil/src/assets/images/anime_tiger_baby_1795934870191.jpg',
     alt: '귀여운 2D 아기 호랑이 캐릭터',
     emoji: '🐾',
     border: 'border-[#78716C]',
   },
   중급자: {
-    src: '/src/assets/images/anime_tiger_juvenile_1795934869856.jpg',
+    src: '/sangun-gil/src/assets/images/anime_tiger_juvenile_1795934869856.jpg',
     alt: '활기찬 2D 중성체 호랑이 캐릭터',
     emoji: '🐯',
     border: 'border-[#F59E0B]',
   },
   상급자: {
-    src: '/src/assets/images/anime_tiger_adult_1795934870552.jpg',
+    src: '/sangun-gil/src/assets/images/anime_tiger_adult_1795934870552.jpg',
     alt: '듬직한 2D 성체 호랑이 캐릭터',
     emoji: '🐅',
     border: 'border-[#F97316]',
   },
   산군: {
-    src: '/src/assets/images/anime_tiger_sangun_1795934870790.jpg',
+    src: '/sangun-gil/src/assets/images/anime_tiger_sangun_1795934870790.jpg',
     alt: '위엄 있는 2D 산군 호랑이 캐릭터',
     emoji: '👑',
     border: 'border-[#EF4444]',
@@ -44,7 +44,7 @@ const WOOD_CLAW_IMAGES: Record<
   }
 > = {
   초보자: {
-    src: '/src/assets/images/claw_wood_baby_1795935316478.jpg',
+    src: '/sangun-gil/src/assets/images/claw_wood_baby_1795935316478.jpg',
     alt: '나무 껍질에 새긴 작고 여린 아기 호랑이 발톱 자국',
     compactSizeClass: 'w-12 h-12',
     fullSizeClass: 'w-36 h-36',
@@ -53,7 +53,7 @@ const WOOD_CLAW_IMAGES: Record<
     plaqueClass: 'bg-[#181411]/95 border-[#78716C] text-[#E7E5E4]',
   },
   중급자: {
-    src: '/src/assets/images/claw_wood_juvenile_1795935316619.jpg',
+    src: '/sangun-gil/src/assets/images/claw_wood_juvenile_1795935316619.jpg',
     alt: '나무 껍질에 선명히 파인 중성체 호랑이 발톱 자국',
     compactSizeClass: 'w-14 h-14',
     fullSizeClass: 'w-44 h-44',
@@ -62,7 +62,7 @@ const WOOD_CLAW_IMAGES: Record<
     plaqueClass: 'bg-[#18130E]/95 border-[#D97706] text-[#FEF3C7]',
   },
   상급자: {
-    src: '/src/assets/images/claw_wood_adult_1795935317636.jpg',
+    src: '/sangun-gil/src/assets/images/claw_wood_adult_1795935317636.jpg',
     alt: '고목 깊숙이 패인 굵은 성체 호랑이 발톱 자국',
     compactSizeClass: 'w-16 h-16',
     fullSizeClass: 'w-52 h-52',
@@ -71,7 +71,7 @@ const WOOD_CLAW_IMAGES: Record<
     plaqueClass: 'bg-[#17110D]/95 border-[#EA580C] text-[#FED7AA]',
   },
   산군: {
-    src: '/src/assets/images/claw_wood_sangun_1795935318690.jpg',
+    src: '/sangun-gil/src/assets/images/claw_wood_sangun_1795935318690.jpg',
     alt: '영험하고 신성한 기운이 서린 산군의 깊은 발톱 자국',
     compactSizeClass: 'w-[72px] h-[72px]',
     fullSizeClass: 'w-60 h-60',
@@ -83,7 +83,7 @@ const WOOD_CLAW_IMAGES: Record<
 };
 
 const BRAND_TIGER_IMAGE =
-  '/src/assets/images/anime_tiger_baby_1795934870191.jpg';
+  '/sangun-gil/src/assets/images/anime_tiger_baby_1795934870191.jpg';
 
 export const BrandLogoMark: React.FC<{ className?: string }> = ({
   className = 'w-10 h-10',
